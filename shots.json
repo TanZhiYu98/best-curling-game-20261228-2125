@@ -1,0 +1,6 @@
+{
+  "1-cover": "?shot=cover&seed=7",
+  "2-takeout": "?shot=takeout&seed=3",
+  "3-rinks": "?shot=select&seed=1",
+  "4-results": "?shot=results&seed=5"
+}

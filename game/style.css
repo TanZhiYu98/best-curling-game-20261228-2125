@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  background: #071528;
+  display: grid;
+  height: 100dvh;
+  place-items: center;
+}
+canvas {
+  width: min(100vw, 177.777778dvh);
+  height: min(56.25vw, 100dvh);
+  aspect-ratio: 16 / 9;
+  touch-action: none;
+  user-select: none;
+}
+canvas:focus-visible {
+  outline: 2px solid #ffbc49;
+  outline-offset: -2px;
+}
+@media (orientation: portrait) {
+  body { align-content: center; }
+  body::after {
+    content: "Turn your screen sideways for a larger rink";
+    color: #b6d3ec;
+    font: 15px system-ui, sans-serif;
+    margin: 18px;
+  }
+}
