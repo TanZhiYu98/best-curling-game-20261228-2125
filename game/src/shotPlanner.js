@@ -1,22 +1,17 @@
 import { distance, tee, clamp, inHouse } from './sheetGeometry.js'
-import { lineTo, simulateShot, trace } from './stonePhysics.js'
+import { lineTo, simulateShot } from './stonePhysics.js'
+import { previewShot } from './shotPreview.js'
 import { guard } from './deliveryRules.js'
 import { scoreEnd } from './endScoring.js'
 import { normal } from './random.js'
 
 export function previewLine(match, shot) {
-  const { points, x } = trace(match, shot)
-  for (let i = 0; i < points.length; i++) {
-    const [px, py] = points[i]
-    const hit = match.stones.find(s => Math.hypot(s.x - px, s.y - py) < .29)
-    if (!hit) continue
-    const call = x - px < .62 ? 'Freeze' : hit.team ? 'Takeout' : 'Raise'
-    return { points: points.slice(0, i + 1), call, hit, protectedGuard: match.count < 4 && hit.team === 1 && guard(hit) }
-  }
-  return { points, call: x < tee - 1.97 ? 'Guard' : 'Draw' }
+  const preview = previewShot(match, shot)
+  const hit = match.stones.find(s => s.id === preview.firstContact?.id)
+  return { ...preview, hit, protectedGuard: match.count < 4 && hit && hit.team !== match.team && guard(hit) }
 }
 
-export const shotCall = (match, shot) => previewLine(match, shot).call
+export const shotCall = (match, shot) => previewShot(match, shot).call
 
 export function evaluatePosition(field, match) {
   const score = scoreEnd(field)
@@ -69,9 +64,13 @@ export function* searchShots(match, rng) {
       }
     }
   }
-  best.aim += normal(rng) * skip.lineError
-  best.weight = clamp(best.weight + normal(rng) * skip.weightError, 25, 46)
-  return best
+  return applyAccuracyNoise(best, skip, rng)
+}
+
+export function applyAccuracyNoise(plan, skip, rng) {
+  const aim = plan.aim + skip.lineError * normal(rng)
+  const weight = clamp(plan.weight + skip.weightError * normal(rng), 25, 46)
+  return { ...plan, aim, weight }
 }
 
 export function planReply(match, rng) {

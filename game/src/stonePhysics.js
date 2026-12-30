@@ -58,21 +58,9 @@ export function runout(s, rink, wear) {
   return s.x + s.vx * speed(s) / (2 * 9.81 * rink.mu * (1 - wear[lane(s.y)]))
 }
 
-// Project an unobstructed line. Sampling the same integrator keeps the guide
-// sensitive to changing lanes and lets the skip compensate for either turn.
-export function trace(match, shot, until = Infinity) {
-  const s = launch(match.count, 0, shot, match.rink)
-  const points = []
-  for (let i = 0; i < 900 && s.x < until && (s.vx || s.vy); i++) {
-    slide(s, 1 / 30, match.rink, match.wear, 0)
-    if (i % 2 === 0) points.push([s.x, s.y])
-  }
-  points.push([s.x, s.y])
-  return { points, x: s.x, y: s.y }
-}
-
 export function lineTo(match, shot, y, x = tee) {
-  const p = trace(match, { ...shot, aim: 0 }, x)
+  const p = launch(match.count, match.team, { ...shot, aim: 0 }, match.rink)
+  while (p.x < x && (p.vx || p.vy)) slide(p, clockStep, match.rink, match.wear, 0)
   return (y - p.y) * tee / p.x
 }
 

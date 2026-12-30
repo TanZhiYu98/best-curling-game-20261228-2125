@@ -2,6 +2,7 @@ import { c, box, label, circle, path, mountain, gradient, gold, white, ink, pale
 import { names, tee, clamp } from './sheetGeometry.js'
 import { runout } from './stonePhysics.js'
 import { houseRings } from './iceTexture.js'
+import { weightBand } from './shotPreview.js'
 
 export function panel(x, y, w, h) {
   c.save()
@@ -67,10 +68,12 @@ function miniSheet(m) {
 
 function weightMeter(m) {
   const x = 47, y = 564
+  label(weightBand(m.shot.weight), x, y - 21, 17, gold)
+  label(m.shot.weight.toFixed(2) + ' m', 385, y - 21, 17, pale, 'right')
   box(x, y, 337, 12, 6, gradient(x, 0, x + 337, 0, '#68b2cf', '#93ebcc', '#ffcd63', '#fa724e'))
   for (const w of [32.8, 36.7]) box(x + (w - 29) * 337 / 13, y, 3, 12, 0, ink)
   const at = x + (m.shot.weight - 29) * 337 / 13
-  box(at - 4, y - 6, 8, 24, 4, white, ink, 1.5)
+  box(at - 6, y - 8, 12, 28, 5, white, ink, 2.5)
   for (const [i, name] of ['Guard', 'Draw', 'Takeout'].entries()) label(name, x + 50 + i * 112, y + 30, 15, pale, 'center')
 }
 
@@ -92,13 +95,13 @@ export function drawHud(m, button, replaying) {
   label(replaying ? 'Replay   /   ' + playing : playing + '   /   ' + (Math.floor(m.count / 2) + 1) + ' of 8', 46, 480, 18, colors[m.team])
   const call = m.phase === 'reading' ? 'Reading the ice…' : m.shot.call
   const headline = m.note || (m.brush ? 'Sweeping!' : call)
-  label(headline, 45, 519, 39, white, 'left', 800, 339, true)
   if (aiming) {
+    label('Predicted: ' + call, 45, 512, 28, white, 'left', 800, 339, true)
     weightMeter(m)
     label(m.shot.turn === 1 ? 'Q   Curl up' : 'E   Curl down', 46, 625, 16, gold)
     label(m.phase === 'charge' ? 'Release to throw' : 'Click or hold for weight', 386, 625, 16, white, 'right')
-    label(m.shot.weight.toFixed(2) + ' m', 386, 519, 19, pale, 'right')
   } else {
+    label(headline, 45, 519, 39, white, 'left', 800, 339, true)
     const s = m.shooter
     label(m.shot.hit ? 'Contact' : m.brush && call === 'Draw' ? 'Draw to the button' : m.shot.turn > 0 ? 'Curl up' : 'Curl down', 47, 561, 18)
     if (m.shot.hit) label('Stone ' + (m.count + 1) + ' / 16', 386, 561, 17, pale, 'right')

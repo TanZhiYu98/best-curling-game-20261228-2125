@@ -14,7 +14,7 @@ import { unlock, mix, sound } from './audioSynth.js'
 
 const params = new URLSearchParams(location.search)
 const scene = params.get('shot')
-const frozen = ['cover', 'takeout', 'select', 'results'].includes(scene)
+const frozen = ['cover', 'takeout', 'aim', 'select', 'results'].includes(scene)
 const seed = Number(params.get('seed') || 7)
 const saveKey = 'pebble-hammer-circuit'
 const keys = new Set()
@@ -171,6 +171,7 @@ function aim() {
 }
 canvas.addEventListener('contextmenu', e => e.preventDefault())
 canvas.addEventListener('pointermove', e => {
+  if (frozen) return
   point(e)
   aim()
 })

@@ -35,6 +35,8 @@ function prepare(m) {
 }
 
 export function deliver(m) {
+  m.wearAtRelease = m.wear.slice()
+  m.brushLog = []
   m.frames = []
   m.lastImpact = null
   m.before = m.stones.map(s => ({ ...s }))
@@ -51,6 +53,7 @@ function travel(m, keys, impact) {
   m.brush = m.team ? sweepController(m, s, m.shot) :
     hard ? 1 : keys.has(' ') || keys.has('mouse') ? .62 : 0
   if (!speed(s)) m.brush = 0
+  m.brushLog.push(m.brush)
   if (!m.team && hard) m.stamina = Math.max(0, m.stamina - clockStep / 5)
   const moving = stepStones(m.stones, s, m.rink, m.wear, m.brush, clockStep, (a, b, force) => {
     m.shot.hit = true
@@ -74,6 +77,7 @@ function travel(m, keys, impact) {
   m.timer = m.note ? 1.1 : .55
   m.brush = 0
   m.replay = {
+    wear: m.wearAtRelease, before: m.before, brushLog: m.brushLog,
     frames: m.frames, team: m.team, shot: m.shot, id: s.id, trail: m.trail,
     scoreboard: { hammer: m.hammer, total: m.total.slice(), ends: m.ends.slice() }
   }
@@ -116,6 +120,15 @@ export function replayFrame(m, index) {
   const snap = frames[Math.min(frames.length - 1, Math.floor(index))]
   const t = snap.lastImpact ? (snap.ticks - snap.lastImpact.tick) / 85 : 1
   return { ...m, ...snap, ...m.replay.scoreboard, team, shot: { ...shot, hit: snap.hit }, count: id, phase: 'travel',
-    note: '', impact: t < 1 ? { ...snap.lastImpact, t } : null,
+    wear: m.replay.wear, note: '', impact: t < 1 ? { ...snap.lastImpact, t } : null,
     shooter: snap.stones.find(s => s.id === id), trail: trail.slice(0, snap.samples) }
+}
+
+export function rerunDelivery(replay, rink) {
+  const { before, id, team, shot, wear, brushLog } = replay
+  const field = before.map(s => ({ ...s }))
+  const shooter = launch(id, team, shot, rink)
+  field.push(shooter)
+  for (const brush of brushLog) stepStones(field, shooter, rink, wear, brush, clockStep)
+  return finishDelivery(before, field, shooter)
 }

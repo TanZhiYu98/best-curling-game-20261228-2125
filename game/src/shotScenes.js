@@ -4,14 +4,27 @@ import { rinks } from './rinks.js'
 import { skips } from './aiSkips.js'
 import { seeded } from './random.js'
 import { recordEnd } from './endScoring.js'
+import { lineTo } from './stonePhysics.js'
+import { shotCall } from './shotPlanner.js'
 
 export function stageScene(scene, seed) {
   const rng = seeded(seed)
   const takeout = scene === 'takeout', final = scene === 'results'
   const m = newMatch(rinks[takeout ? 2 : 0], skips[8], 8, rng)
-  for (const n of final ? [2, -1, -1, 1, -2, -1, 2, 0, 1] : [2, -1, 1, -2, -1, 2]) {
+  const scores = scene === 'aim' ? [2, -1, 1, -2, 2, -1] : [2, -1, 1, -2, -1, 2]
+  for (const n of final ? [2, -1, -1, 1, -2, -1, 2, 0, 1] : scores) {
     m.stones = Array.from({ length: Math.abs(n) }, (_, i) => stone(i, Number(n < 0), tee + i * .4, 0))
     recordEnd(m)
+  }
+  if (scene === 'aim') {
+    m.count = 11
+    const target = stone(8, 1, tee - .08, .24, -.42)
+    m.stones = [stone(2, 1, tee - 2.63, -.18, .29), stone(5, 0, tee - .91, -1, -.68),
+      target, stone(9, 0, tee + .84, .99, .78)]
+    m.shot.weight = 38.5
+    m.shot.aim = lineTo(m, m.shot, target.y, target.x)
+    m.shot.call = shotCall(m, m.shot)
+    return m
   }
   m.count = final ? 16 : takeout ? 13 : 10
   m.phase = final ? 'end' : 'travel'

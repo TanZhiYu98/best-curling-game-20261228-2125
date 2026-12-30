@@ -2,18 +2,18 @@ import { runout } from './stonePhysics.js'
 
 export const tiers = ['Club', 'Regional', 'National', 'Elite']
 export const skips = [
-  ['Kit Bell', 'Guard', 1.28, 3.7, .23],
+  ['Kit Bell', 'Guard', 1.38, 4, .23],
   ['Vera Holt', 'Takeout', 1.16, 3.4, .29],
   ['Bo Crane', 'Raise', 1.03, 3.25, .35],
   ['Tess Vale', 'Freeze', .78, 2.14, .4],
   ['Jiro Snow', 'Draw', .63, 1.83, .46],
   ['Mae North', 'Guard', .54, 1.4, .51],
-  ['Lev Pine', 'Takeout', .4, 1.14, .6],
-  ['Nia Strand', 'Raise', .32, .92, .66],
-  ['Otto Glen', 'Freeze', .25, .76, .72],
-  ['Luz Park', 'Guard', .18, .55, .81],
-  ['Finn Reed', 'Takeout', .12, .4, .88],
-  ['Ada Frost', 'Draw', .069, .24, .97]
+  ['Lev Pine', 'Takeout', .4, 1.39, .6],
+  ['Nia Strand', 'Raise', .32, 1.35, .66],
+  ['Otto Glen', 'Freeze', .25, 1.31, .72],
+  ['Luz Park', 'Guard', .18, 1.26, .81],
+  ['Finn Reed', 'Takeout', .16, 1.21, .88],
+  ['Ada Frost', 'Draw', .14, 1.16, .97]
 ].map(([name, style, lineError, weightError, sweep], i) =>
   ({ name, style, lineError, weightError, sweep, tier: tiers[Math.floor(i / 3)] }))
 
